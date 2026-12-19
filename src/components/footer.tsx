@@ -2,7 +2,7 @@ import { ClassOnlyProps } from "@/type/component";
 import { cn } from "cn";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Button } from "./ui/button";
-import { Folder, Save, SunMoon, Type } from "lucide-react";
+import { Folder, Save, SunMoon } from "lucide-react";
 import { useModeAnimation } from "react-theme-switch-animation";
 
 export default function Footer({ className }: ClassOnlyProps) {
@@ -39,16 +39,6 @@ export default function Footer({ className }: ClassOnlyProps) {
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button size={"icon-sm"} variant={"ghost"}>
-                <Type />
-              </Button>
-            }
-          />
-          <TooltipContent>Open</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger
-            render={
               <Button
                 size={"icon-sm"}
                 variant={"ghost"}
@@ -62,7 +52,9 @@ export default function Footer({ className }: ClassOnlyProps) {
           <TooltipContent>Toggle Theme</TooltipContent>
         </Tooltip>
       </div>
-      <span className="text-xs text-muted-foreground shrink-0">0 Words</span>
+      <span className="text-xs text-muted-foreground shrink-0 select-none">
+        0 Words
+      </span>
     </footer>
   );
 }
