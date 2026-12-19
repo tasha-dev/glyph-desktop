@@ -11,7 +11,9 @@ export default function Layout({ children, className }: SimpleComponentProps) {
         className,
       )}
     >
-      <ScrollArea className={"h-full py-12 px-8 overflow-hidden outline-none"}>
+      <ScrollArea
+        className={"h-full pt-12 pb-8 px-8 overflow-hidden outline-none"}
+      >
         <main className="max-w-xl flex flex-col gap-5 mx-auto outline-none">
           {children}
         </main>

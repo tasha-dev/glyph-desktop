@@ -9,3 +9,12 @@ export interface ClassOnlyProps {
 }
 
 export type SimpleComponentProps = ChildrenOnlyPrps & ClassOnlyProps;
+
+export interface EditorProps {
+  className?: string;
+  initialMarkdown?: string;
+  onChange?: (markdown: string) => void;
+  ref?: React.RefObject<HTMLDivElement | null>;
+  disabled?: boolean;
+  dir?: "rtl" | "ltr";
+}
