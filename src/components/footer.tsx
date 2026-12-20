@@ -7,7 +7,8 @@ import { useModeAnimation } from "react-theme-switch-animation";
 import { Kbd } from "./ui/kbd";
 import { useKeyboard } from "../hook/useKeyboard";
 import { openFile } from "../lib/fileSystem";
-import useEditorStore, { handleSave } from "../store/editor";
+import useEditorStore from "../store/editor";
+import { saveFile, saveFileAs } from "../lib/fileSystem";
 import { toast } from "sonner";
 import { getFileName, stripMarkdown } from "../lib/utils";
 
@@ -29,6 +30,31 @@ export default function Footer({ className }: ClassOnlyProps) {
     } catch {
       toast.error("Ahh. An Issue here", {
         description: "There was an error while trying to open the file.",
+      });
+    }
+  }
+
+  async function handleSave() {
+    try {
+      if (markdown.filePath) {
+        await saveFile(markdown.filePath, markdown.markdownContent);
+      } else {
+        const path = await saveFileAs(markdown.markdownContent);
+
+        if (path) {
+          setMarkdown({
+            ...markdown,
+            filePath: path,
+          });
+        }
+      }
+
+      toast.success("YAY. Successfull", {
+        description: "The file is updated successfully. It's saved now.",
+      });
+    } catch (error) {
+      toast.error("Ahh. An Issue here", {
+        description: "There was an error while trying to save the file.",
       });
     }
   }

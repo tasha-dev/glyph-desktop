@@ -18,9 +18,11 @@ import redMonarchTheme from "../lib/editor/redMonarchTheme";
 import { insertImageFile } from "../lib/editor/editor";
 import { EditorProps } from "../type/component";
 import { Vim } from "../lib/editor/vimExtension";
-import useEditorStore, { handleSave } from "../store/editor";
+import useEditorStore from "../store/editor";
 import { Mathematics } from "@tiptap/extension-mathematics";
 import "katex/dist/katex.min.css";
+import { saveFile, saveFileAs } from "../lib/fileSystem";
+import { toast } from "sonner";
 
 export default function Editor({
   className,
@@ -30,13 +32,38 @@ export default function Editor({
   onChange,
   ref,
 }: EditorProps) {
-  const { setMode } = useEditorStore();
+  const { setMode, markdown, setMarkdown } = useEditorStore();
   const lastEmitted = useRef(initialMarkdown);
   const onChangeRef = useRef(onChange);
 
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
+
+  async function handleSave() {
+    try {
+      if (markdown.filePath) {
+        await saveFile(markdown.filePath, markdown.markdownContent);
+      } else {
+        const path = await saveFileAs(markdown.markdownContent);
+
+        if (path) {
+          setMarkdown({
+            ...markdown,
+            filePath: path,
+          });
+        }
+      }
+
+      toast.success("YAY. Successfull", {
+        description: "The file is updated successfully. It's saved now.",
+      });
+    } catch (error) {
+      toast.error("Ahh. An Issue here", {
+        description: "There was an error while trying to save the file.",
+      });
+    }
+  }
 
   const editor = useEditor({
     extensions: [
