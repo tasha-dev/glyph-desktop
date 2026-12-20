@@ -9,7 +9,7 @@ export default function App() {
 
   return (
     <>
-      <Toaster />
+      <Toaster position="bottom-center" />
       <Layout className="relative">
         <Editor
           onChange={setContent}

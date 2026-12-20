@@ -18,7 +18,9 @@ import redMonarchTheme from "../lib/editor/redMonarchTheme";
 import { insertImageFile } from "../lib/editor/editor";
 import { EditorProps } from "../type/component";
 import { Vim } from "../lib/editor/vimExtension";
-import useEditorStore from "../store/editor";
+import useEditorStore, { handleSave } from "../store/editor";
+import { Mathematics } from "@tiptap/extension-mathematics";
+import "katex/dist/katex.min.css";
 
 export default function Editor({
   className,
@@ -40,13 +42,20 @@ export default function Editor({
     extensions: [
       Vim.configure({
         onModeChange: setMode,
-        onSave: (md) => console.log("save", md),
+        onSave: handleSave,
         onYank: (text) => navigator.clipboard.writeText(text),
+      }),
+      Mathematics.configure({
+        katexOptions: {
+          throwOnError: false,
+          strict: "warn",
+        },
       }),
       StarterKit.configure({ codeBlock: false }),
       CodeBlockShiki.configure({
         defaultTheme: "red-monarch",
         customThemes: [redMonarchTheme],
+        enableTabIndentation: true,
       }),
       Table.configure({ resizable: true }),
       TableRow,
@@ -69,20 +78,6 @@ export default function Editor({
     autofocus: true,
     editable: !disabled,
     editorProps: {
-      attributes: {
-        spellcheck: "false",
-        class: cn(
-          "outline-none p-4 prose prose-neutral mx-auto w-full max-w-2xl dark:prose-invert relative selection:bg-foreground selection:text-background",
-          "[&_table]:border [&_table]:border-border [&_td]:border [&_td]:border-border [&_th]:border [&_th]:border-border [&_td]:p-2 [&_th]:p-2",
-          "[&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pl-0",
-          "[&_a]:text-sky-500 [&_a]:underline",
-          "[&_img]:w-full [&_img]:object-cover [&_img]:rounded-lg [&_img]:block",
-          "[&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pl-0 [&_ul[data-type=taskList]]:space-y-1",
-          "[&_ul[data-type=taskList]_li]:flex [&_ul[data-type=taskList]_li]:items-start [&_ul[data-type=taskList]_li]:gap-2",
-          "[&_ul[data-type=taskList]_li>div]:flex-1 [&_ul[data-type=taskList]_li>div>p]:m-0",
-          "[&_li[data-checked=true]>div]:line-through [&_li[data-checked=true]>div]:text-foreground/40",
-        ),
-      },
       handlePaste: (view, event) => {
         const items = event.clipboardData?.items;
         if (!items) return false;

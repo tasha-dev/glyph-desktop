@@ -6,8 +6,8 @@ import { Folder, Save, SunMoon } from "lucide-react";
 import { useModeAnimation } from "react-theme-switch-animation";
 import { Kbd } from "./ui/kbd";
 import { useKeyboard } from "../hook/useKeyboard";
-import { openFile, saveFile, saveFileAs } from "../lib/file-system";
-import useEditorStore from "../store/editor";
+import { openFile } from "../lib/fileSystem";
+import useEditorStore, { handleSave } from "../store/editor";
 import { toast } from "sonner";
 import { getFileName, stripMarkdown } from "../lib/utils";
 
@@ -30,29 +30,6 @@ export default function Footer({ className }: ClassOnlyProps) {
       toast.error("Ahh. An Issue here", {
         description: "There was an error while trying to open the file.",
       });
-    }
-  }
-
-  async function handleSave() {
-    try {
-      if (markdown.filePath) {
-        await saveFile(markdown.filePath, markdown.markdownContent);
-      } else {
-        const path = await saveFileAs(markdown.markdownContent);
-
-        if (path) {
-          setMarkdown({
-            ...markdown,
-            filePath: path,
-          });
-        }
-      }
-
-      toast.success("YAY. Successfull", {
-        description: "The file is updated successfully. It's saved now.",
-      });
-    } catch (error) {
-      console.error("Failed to save file:", error);
     }
   }
 
@@ -127,7 +104,7 @@ export default function Footer({ className }: ClassOnlyProps) {
         </Tooltip>
       </div>
       <div className="flex gap-3 flex-wrap">
-        <span className="text-xs text-rose-500 shrink-0 select-none">
+        <span className="text-xs text-primary shrink-0 select-none">
           -- {mode.toUpperCase()} --
         </span>
         {markdown.name !== "" && (
