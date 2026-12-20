@@ -121,6 +121,7 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -141,5 +142,9 @@
   .vim-cursor-eol {
     display: inline-block;
     width: 0.6ch;
+  }
+
+  .cn-toast [data-description] {
+    @apply text-muted-foreground!;
   }
 }

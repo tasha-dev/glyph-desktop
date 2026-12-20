@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import CodeBlockShiki from "tiptap-extension-code-block-shiki";
 import StarterKit from "@tiptap/starter-kit";
@@ -17,7 +18,7 @@ import redMonarchTheme from "../lib/editor/redMonarchTheme";
 import { insertImageFile } from "../lib/editor/editor";
 import { EditorProps } from "../type/component";
 import { Vim } from "../lib/editor/vimExtension";
-import { useState } from "react";
+import useEditorStore from "../store/editor";
 
 export default function Editor({
   className,
@@ -27,7 +28,13 @@ export default function Editor({
   onChange,
   ref,
 }: EditorProps) {
-  const [mode, setMode] = useState("normal");
+  const { setMode } = useEditorStore();
+  const lastEmitted = useRef(initialMarkdown);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   const editor = useEditor({
     extensions: [
@@ -60,6 +67,7 @@ export default function Editor({
     contentType: "markdown",
     immediatelyRender: false,
     autofocus: true,
+    editable: !disabled,
     editorProps: {
       attributes: {
         spellcheck: "false",
@@ -101,22 +109,42 @@ export default function Editor({
         return insertImageFile(view, file, pos);
       },
     },
-    onUpdate: ({ editor }) => onChange?.(editor.getMarkdown()),
+    onUpdate: ({ editor }) => {
+      const markdown = editor.getMarkdown();
+      lastEmitted.current = markdown;
+      onChangeRef.current?.(markdown);
+    },
   });
 
-  if (editor) {
-    return (
-      <EditorContent
-        dir={dir}
-        ref={ref}
-        editor={editor}
-        tabIndex={disabled ? -1 : 0}
-        disabled={disabled}
-        className={cn(
-          "disabled:opacity-50 disabled:pointer-events-none outline-none",
-          className,
-        )}
-      />
-    );
-  }
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    if (initialMarkdown === lastEmitted.current) return;
+
+    lastEmitted.current = initialMarkdown;
+    editor.commands.setContent(initialMarkdown, {
+      contentType: "markdown",
+      emitUpdate: false,
+    });
+  }, [initialMarkdown, editor]);
+
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    editor.setEditable(!disabled);
+  }, [editor, disabled]);
+
+  if (!editor) return null;
+
+  return (
+    <EditorContent
+      dir={dir}
+      ref={ref}
+      editor={editor}
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled}
+      className={cn(
+        "outline-none aria-disabled:opacity-50 aria-disabled:pointer-events-none",
+        className,
+      )}
+    />
+  );
 }

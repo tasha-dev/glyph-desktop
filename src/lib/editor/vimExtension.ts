@@ -3,19 +3,12 @@ import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
+import type { Block, mode, VimOptions } from "../../type/util";
 import {
   TextBuffer,
   createInitialContext,
   processKeystroke,
 } from "@vimee/core";
-
-type Block = { from: number; to: number; textStart: number; text: string };
-
-export type VimOptions = {
-  onModeChange?: (mode: string) => void;
-  onSave?: (markdown: string) => void;
-  onYank?: (text: string) => void;
-};
 
 const getBlocks = (doc: PMNode): Block[] => {
   const blocks: Block[] = [];
@@ -200,7 +193,7 @@ export const Vim = Extension.create<VimOptions>({
             view.dom.dataset.vimMode = mode;
             if (mode !== lastMode) {
               lastMode = mode;
-              options.onModeChange?.(mode);
+              options.onModeChange?.(mode as mode);
             }
             for (const a of actions as any[]) {
               if (a.type === "yank") options.onYank?.(a.text ?? "");
@@ -213,7 +206,7 @@ export const Vim = Extension.create<VimOptions>({
           // block cursor for normal/visual modes
           decorations(state) {
             if (ctx.mode === "insert") return null;
-            const { head, empty } = state.selection;
+            const { head } = state.selection;
             const $h = state.doc.resolve(head);
             if (!$h.parent.isTextblock) return null;
             if (head < $h.end()) {
