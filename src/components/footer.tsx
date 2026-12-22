@@ -2,12 +2,12 @@ import { ClassOnlyProps } from "@/type/component";
 import { cn } from "cn";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Button } from "./ui/button";
-import { Folder, Save, SunMoon } from "lucide-react";
+import { Folder, PlusSquare, Save, SunMoon } from "lucide-react";
 import { useModeAnimation } from "react-theme-switch-animation";
 import { Kbd } from "./ui/kbd";
 import { useKeyboard } from "../hook/useKeyboard";
 import { openFile } from "../lib/fileSystem";
-import useEditorStore from "../store/editor";
+import useEditorStore, { initalMarkdown } from "../store/editor";
 import { saveFile, saveFileAs } from "../lib/fileSystem";
 import { toast } from "sonner";
 import { getFileName, stripMarkdown } from "../lib/utils";
@@ -16,6 +16,7 @@ export default function Footer({ className }: ClassOnlyProps) {
   const { ref, toggleSwitchTheme } = useModeAnimation();
   const { mode, setMarkdown, markdown } = useEditorStore();
 
+  const handleNew = () => setMarkdown(initalMarkdown);
   async function handleOpen() {
     try {
       const file = await openFile();
@@ -77,6 +78,12 @@ export default function Footer({ className }: ClassOnlyProps) {
     onCtrl: true,
   });
 
+  useKeyboard({
+    handler: handleNew,
+    name: "n",
+    onCtrl: true,
+  });
+
   const totalWords = stripMarkdown(markdown.markdownContent).length;
 
   return (
@@ -87,6 +94,18 @@ export default function Footer({ className }: ClassOnlyProps) {
       )}
     >
       <div className="flex text-muted-foreground flex-wrap">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button size={"icon-sm"} variant={"ghost"} onClick={handleNew}>
+                <PlusSquare />
+              </Button>
+            }
+          />
+          <TooltipContent>
+            New <Kbd>Ctrl</Kbd> + <Kbd>N</Kbd>
+          </TooltipContent>
+        </Tooltip>
         <Tooltip>
           <TooltipTrigger
             render={
