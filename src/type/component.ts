@@ -18,3 +18,10 @@ export interface EditorProps {
   disabled?: boolean;
   dir?: "rtl" | "ltr";
 }
+
+export interface FindInPageProps {
+  containerRef?: React.RefObject<HTMLElement | null>;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  className?: string;
+}
