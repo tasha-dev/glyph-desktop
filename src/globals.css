@@ -2,13 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./style/jetbrainsMono.css";
+@import "./style/vazirmatn.css";
 @import "./style/editor.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-mono: "JetBrains Mono", sans-serift;
+  --font-mono: "JetBrains Mono";
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -137,7 +138,7 @@
   }
 
   html {
-    font-family: var(--font-mono);
+    font-family: var(--font-mono), "Vazirmatn", sans-serif;
   }
 
   .vim-cursor {
