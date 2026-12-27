@@ -109,6 +109,7 @@ src-tauri/
 
 ## Todo
 
+- [x] Arabic text -> rtl
 - [ ] Why RedMonarchTheme wont work in build
 - [ ] Add Download desktop
 - [ ] Open with cli
