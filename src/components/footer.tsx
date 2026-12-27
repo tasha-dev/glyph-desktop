@@ -7,16 +7,15 @@ import { useModeAnimation } from "react-theme-switch-animation";
 import { Kbd } from "./ui/kbd";
 import { useKeyboard } from "../hook/useKeyboard";
 import { openFile } from "../lib/fileSystem";
-import useEditorStore, { initalMarkdown } from "../store/editor";
+import useEditorStore from "../store/editor";
 import { saveFile, saveFileAs } from "../lib/fileSystem";
 import { toast } from "sonner";
 import { getFileName, stripMarkdown } from "../lib/utils";
 
 export default function Footer({ className }: ClassOnlyProps) {
   const { ref, toggleSwitchTheme } = useModeAnimation();
-  const { mode, setMarkdown, markdown } = useEditorStore();
+  const { mode, setMarkdown, markdown, resetMarkdown } = useEditorStore();
 
-  const handleNew = () => setMarkdown(initalMarkdown);
   async function handleOpen() {
     try {
       const file = await openFile();
@@ -79,7 +78,7 @@ export default function Footer({ className }: ClassOnlyProps) {
   });
 
   useKeyboard({
-    handler: handleNew,
+    handler: resetMarkdown,
     name: "n",
     onCtrl: true,
   });
@@ -97,7 +96,11 @@ export default function Footer({ className }: ClassOnlyProps) {
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button size={"icon-sm"} variant={"ghost"} onClick={handleNew}>
+              <Button
+                size={"icon-sm"}
+                variant={"ghost"}
+                onClick={resetMarkdown}
+              >
                 <PlusSquare />
               </Button>
             }

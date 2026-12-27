@@ -13,3 +13,18 @@ export type VimOptions = {
   onSave?: (markdown: string) => void;
   onYank?: (text: string) => void;
 };
+
+export interface Segment {
+  node: Text;
+  start: number;
+}
+
+export type Line = {
+  from: number;
+  to: number;
+  textStart: number;
+  text: string;
+  first: boolean;
+  last: boolean;
+  code: boolean;
+};

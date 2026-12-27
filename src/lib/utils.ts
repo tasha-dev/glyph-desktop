@@ -1,4 +1,5 @@
 export { cn } from "cn";
+
 export const getFileName = (pathname: string) => pathname.split("/").pop();
 export function stripMarkdown(text: string): string {
   return text

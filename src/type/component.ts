@@ -8,7 +8,7 @@ export interface ClassOnlyProps {
   className?: string;
 }
 
-export type SimpleComponentProps = ChildrenOnlyPrps & ClassOnlyProps;
+export type LayoutProps = ChildrenOnlyPrps & ClassOnlyProps;
 
 export interface EditorProps {
   className?: string;

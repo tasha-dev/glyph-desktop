@@ -20,9 +20,9 @@ import { EditorProps } from "../type/component";
 import { Vim } from "../lib/editor/vimExtension";
 import useEditorStore from "../store/editor";
 import { Mathematics } from "@tiptap/extension-mathematics";
-import "katex/dist/katex.min.css";
 import { saveFile, saveFileAs } from "../lib/fileSystem";
 import { toast } from "sonner";
+import "katex/dist/katex.min.css";
 
 export default function Editor({
   className,
@@ -154,19 +154,19 @@ export default function Editor({
     editor.setEditable(!disabled);
   }, [editor, disabled]);
 
-  if (!editor) return null;
-
-  return (
-    <EditorContent
-      dir={dir}
-      ref={ref}
-      editor={editor}
-      tabIndex={disabled ? -1 : 0}
-      aria-disabled={disabled}
-      className={cn(
-        "outline-none aria-disabled:opacity-50 aria-disabled:pointer-events-none",
-        className,
-      )}
-    />
-  );
+  if (editor) {
+    return (
+      <EditorContent
+        dir={dir}
+        ref={ref}
+        editor={editor}
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled}
+        className={cn(
+          "outline-none aria-disabled:opacity-50 aria-disabled:pointer-events-none",
+          className,
+        )}
+      />
+    );
+  }
 }

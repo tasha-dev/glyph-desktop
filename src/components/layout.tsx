@@ -1,9 +1,9 @@
-import { SimpleComponentProps } from "@/type/component";
+import { LayoutProps } from "@/type/component";
 import { ScrollArea } from "./ui/scroll-area";
 import Footer from "./footer";
 import { cn } from "cn";
 
-export default function Layout({ children, className }: SimpleComponentProps) {
+export default function Layout({ children, className }: LayoutProps) {
   return (
     <section
       className={cn(

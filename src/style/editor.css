@@ -142,14 +142,12 @@
   transition: background-color 150ms ease;
 }
 
-/* Inline math */
 .tiptap-mathematics-render[data-type="inline-math"] {
   display: inline-block;
   padding: 0 3px;
   vertical-align: middle;
 }
 
-/* Block math */
 .tiptap-mathematics-render[data-type="block-math"] {
   display: flex;
   justify-content: center;
@@ -160,13 +158,11 @@
   background: var(--muted);
 }
 
-/* Selected/editable math */
 .tiptap-mathematics-render--editable {
   outline: 1px solid var(--ring);
   background: var(--accent);
 }
 
-/* KaTeX overflow */
 .tiptap .katex-display {
   overflow-x: auto;
   overflow-y: hidden;

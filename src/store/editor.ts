@@ -1,7 +1,7 @@
 import { UseEditorStoreType } from "../type/store";
 import { create } from "zustand";
 
-export const initalMarkdown = {
+const initalMarkdown = {
   filePath: undefined,
   markdownContent: "",
   name: "",

@@ -1,4 +1,4 @@
-import { Segment } from "@/type/general";
+import { Segment } from "@/type/util";
 
 const MAX_MATCHES = 5000;
 const SKIP_TAGS = new Set([

@@ -4,7 +4,7 @@ import type { Transaction } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
-import type { mode, VimOptions } from "../../type/util";
+import type { Line, mode, VimOptions } from "../../type/util";
 import {
   TextBuffer,
   createInitialContext,
@@ -12,22 +12,10 @@ import {
   processKeystroke,
 } from "@vimee/core";
 
-/** One vim line: a textblock, or a piece of one split at "\n" / hardBreak. */
-type Line = {
-  from: number; // start of the owning textblock
-  to: number; // end of the owning textblock
-  textStart: number;
-  text: string;
-  first: boolean;
-  last: boolean;
-  code: boolean;
-};
-
 const getLines = (doc: PMNode): Line[] => {
   const lines: Line[] = [];
   doc.descendants((node, pos) => {
     if (!node.isTextblock) return true;
-    // every non-text leaf must take exactly one char, or positions drift
     const parts = node
       .textBetween(0, node.content.size, undefined, (leaf) =>
         leaf.type.name === "hardBreak" ? "\n" : "\uFFFC",
@@ -66,7 +54,6 @@ const posToLc = (lines: Line[], pos: number) => {
   return { line, col: Math.max(0, Math.min(pos - l.textStart, l.text.length)) };
 };
 
-// minimal single-range diff between two strings
 const charDiff = (a: string, b: string) => {
   let p = 0;
   while (p < a.length && p < b.length && a[p] === b[p]) p++;
@@ -90,7 +77,6 @@ function deleteLines(tr: Transaction, lines: Line[]) {
   for (const g of groups.reverse()) {
     const head = g[0];
     const tail = g[g.length - 1];
-    // whole block: deleteRange also drops an emptied list item / list
     if (head.first && tail.last) tr.deleteRange(head.from, head.to);
     else if (tail.last)
       tr.delete(head.textStart - 1, tail.textStart + tail.text.length);
@@ -114,7 +100,6 @@ function insertLines(
     return;
   }
 
-  // between two hard breaks: stay inside the same block
   if (before ? !ref.first : !ref.last) {
     const br = schema.nodes.hardBreak;
     const nodes = texts.flatMap((t) => {
@@ -128,9 +113,10 @@ function insertLines(
   const paragraphs = texts.map((t) =>
     schema.nodes.paragraph.create(null, t ? schema.text(t) : null),
   );
+
   const $from = tr.doc.resolve(ref.from);
   const item = $from.parent;
-  // inside a list, a new line means a new list item
+
   if (["listItem", "taskItem"].includes(item.type.name)) {
     const attrs =
       "checked" in item.attrs ? { ...item.attrs, checked: false } : item.attrs;
@@ -148,7 +134,7 @@ function applyContent(
   old: Line[],
   next: string[],
   before: boolean,
-  hint: number, // line the edit happened on, to disambiguate identical lines
+  hint: number,
 ) {
   const tr = view.state.tr;
 
@@ -167,7 +153,6 @@ function applyContent(
   const newMid = next.slice(p, next.length - s);
   const paired = Math.min(oldMid.length, newMid.length);
 
-  // bottom-to-top so earlier positions stay valid
   if (oldMid.length > paired) deleteLines(tr, oldMid.slice(paired));
   if (newMid.length > paired) {
     const extra = newMid.slice(paired);
@@ -176,7 +161,7 @@ function applyContent(
       insertLines(tr, extra, old[p], true);
     else insertLines(tr, extra, old[p - 1], false);
   }
-  // patch surviving lines in place, keeping node type and marks
+
   for (let i = paired - 1; i >= 0; i--) {
     if (oldMid[i].text === newMid[i]) continue;
     const d = charDiff(oldMid[i].text, newMid[i]);
@@ -188,7 +173,6 @@ function applyContent(
 
 const isBlank = (c?: string) => c === " " || c === "\t";
 
-/** Operator + motion combos that @vimee/core 0.3 gets wrong. */
 function fixOperator(key: string, ctx: any, buffer: TextBuffer) {
   const { operator, cursor, phase } = ctx;
   if (!operator) return null;
@@ -205,7 +189,6 @@ function fixOperator(key: string, ctx: any, buffer: TextBuffer) {
     actions: [],
   };
 
-  // df / dt with no match must do nothing (engine deletes a char)
   if (phase === "char-pending" && "fFtT".includes(ctx.charCommand)) {
     const forward = ctx.charCommand === "f" || ctx.charCommand === "t";
     const hay = forward
@@ -219,7 +202,6 @@ function fixOperator(key: string, ctx: any, buffer: TextBuffer) {
   let end: { line: number; col: number };
 
   if (key === "l" || key === "ArrowRight") {
-    // engine takes one char too many
     end = { line: cursor.line, col: Math.min(text.length, cursor.col + count) };
   } else if (
     key === "w" &&
@@ -227,7 +209,6 @@ function fixOperator(key: string, ctx: any, buffer: TextBuffer) {
     text[cursor.col] &&
     !isBlank(text[cursor.col])
   ) {
-    // cw behaves like ce: keep the trailing space
     let col = cursor.col;
     for (let i = 0; i < count; i++) {
       const m = /^[ \t]*(\w+|[^\w \t]+)/.exec(text.slice(col));
@@ -235,7 +216,6 @@ function fixOperator(key: string, ctx: any, buffer: TextBuffer) {
     }
     end = { line: cursor.line, col };
   } else if (key === "w" || key === "W") {
-    // dw on the last word of a line must not eat the line break
     let at = cursor;
     let atEnd = false;
     for (let i = 0; i < count; i++) {
@@ -277,7 +257,6 @@ function fixOperator(key: string, ctx: any, buffer: TextBuffer) {
   };
 }
 
-/** Visual mode in the engine has no f F t T ; , so borrow normal mode's. */
 function runKey(key: string, ctx: any, buffer: TextBuffer) {
   const fixed = fixOperator(key, ctx, buffer);
   if (fixed) return fixed;
@@ -293,7 +272,6 @@ function runKey(key: string, ctx: any, buffer: TextBuffer) {
   return processKeystroke(key, ctx, buffer);
 }
 
-// H / M / L need to know which lines are on screen
 const viewport = (view: EditorView, lines: Line[]) => {
   const visible = lines
     .map((l, i) => ({ i, c: view.coordsAtPos(l.textStart) }))
@@ -322,8 +300,7 @@ export const Vim = Extension.create<VimOptions>({
     const { editor, options } = this;
     let ctx: any = createInitialContext({ line: 0, col: 0 });
     let lastMode = ctx.mode;
-    let wantCol = 0; // column that j / k try to return to
-    // what we last dispatched, to detect clicks, typing, undo, etc.
+    let wantCol = 0;
     let seen: { doc: PMNode; anchor: number; head: number } | null = null;
 
     const publishMode = (view: EditorView) => {
@@ -334,7 +311,6 @@ export const Vim = Extension.create<VimOptions>({
       }
     };
 
-    // ctx.cursor is the source of truth; only re-read it after outside changes
     const sync = (view: EditorView, lines: Line[]) => {
       const { doc, selection } = view.state;
       const { anchor, head } = selection;
@@ -359,14 +335,9 @@ export const Vim = Extension.create<VimOptions>({
           handleKeyDown(view, e) {
             const altGr = e.getModifierState?.("AltGraph");
             if (e.metaKey || (e.altKey && !altGr)) return false;
-            // ignore Shift, F5, PageDown, etc.
             if (e.key.length > 1 && !NAMED_KEYS.includes(e.key)) return false;
             if (e.isComposing) return false;
-
-            // insert mode: TipTap handles typing; we only intercept Escape
             if (ctx.mode === "insert" && e.key !== "Escape") return false;
-
-            // undo/redo go through ProseMirror's history, not vimee's buffer
             if (ctx.mode === "normal" && ctx.phase === "idle") {
               const undo = e.key === "u" && !e.ctrlKey;
               const redo = e.ctrlKey && e.key === "r";
@@ -378,23 +349,19 @@ export const Vim = Extension.create<VimOptions>({
                 return true;
               }
             }
-            if (e.ctrlKey && !altGr) return false; // browser shortcuts
-
+            if (e.ctrlKey && !altGr) return false;
             e.preventDefault();
 
-            // 1. rebuild vim state from the document
             const lines = getLines(view.state.doc);
             const buffer = new TextBuffer(lines.map((l) => l.text).join("\n"));
             sync(view, lines);
             if (["H", "M", "L"].includes(e.key))
               ctx = { ...ctx, ...viewport(view, lines) };
 
-            // 2. run the engine
             const prev = ctx;
             const { newCtx, actions } = runKey(e.key, ctx, buffer);
             ctx = newCtx;
 
-            // 3. apply content changes
             const tr = applyContent(
               view,
               lines,
@@ -404,9 +371,9 @@ export const Vim = Extension.create<VimOptions>({
                 ? ctx.cursor.line
                 : Math.min(prev.cursor.line, ctx.cursor.line),
             );
+
             const nl = getLines(tr.doc);
 
-            // 4. fix up the cursor
             const moving =
               !prev.operator &&
               prev.phase !== "char-pending" &&
@@ -416,7 +383,6 @@ export const Vim = Extension.create<VimOptions>({
             if (moving && ["j", "k", "ArrowUp", "ArrowDown"].includes(e.key)) {
               col = Math.min(wantCol, last);
             } else {
-              // w onto an indented line lands on the first word, not col 0
               if (
                 moving &&
                 (e.key === "w" || e.key === "W") &&
@@ -431,9 +397,9 @@ export const Vim = Extension.create<VimOptions>({
             }
             ctx = { ...ctx, cursor: { line, col } };
 
-            // 5. selection
             const head = lcToPos(nl, line, col);
             const anchor = ctx.visualAnchor;
+
             if (ctx.mode === "visual" && anchor) {
               const a = lcToPos(nl, anchor.line, anchor.col);
               const max = tr.doc.content.size - 1;
@@ -464,11 +430,9 @@ export const Vim = Extension.create<VimOptions>({
               anchor: selection.anchor,
               head: selection.head,
             };
-            view.dispatch(tr.setMeta("vim", true).scrollIntoView());
-            // another plugin may have appended a transaction
-            seen.doc = view.state.doc;
 
-            // 6. side effects
+            view.dispatch(tr.setMeta("vim", true).scrollIntoView());
+            seen.doc = view.state.doc;
             publishMode(view);
             for (const a of actions as any[]) {
               if (a.type === "yank") options.onYank?.(a.text ?? "");
@@ -478,11 +442,9 @@ export const Vim = Extension.create<VimOptions>({
             return true;
           },
 
-          // block cursor for normal/visual modes
           decorations(state) {
             if (ctx.mode === "insert") return null;
             let { head } = state.selection;
-            // in visual mode the selection head is not the vim cursor
             if (ctx.mode.startsWith("visual"))
               head = lcToPos(
                 getLines(state.doc),
