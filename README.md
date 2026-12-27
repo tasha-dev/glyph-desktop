@@ -39,7 +39,6 @@ The editor starts in **normal** mode. Press `i` to start typing and `Esc` to ret
 | `v`, `V`             | Visual and visual-line selection                              |
 | `d`, `c`, `y`        | Delete, change, yank (yanked text also goes to the clipboard) |
 | `u`, `Ctrl` + `R`    | Undo, redo                                                    |
-| `:w`                 | Save (see [Known issues](#known-issues))                      |
 
 Key handling is powered by [`@vimee/core`](https://www.npmjs.com/package/@vimee/core), adapted to TipTap in `src/lib/editor/vimExtension.ts`.
 
