@@ -110,7 +110,7 @@ src-tauri/
 ## Todo
 
 - [x] Arabic text -> rtl
-- [ ] Why RedMonarchTheme wont work in build
+- [x] Why RedMonarchTheme wont work in build
 - [ ] Add Download desktop
 - [ ] Open with cli
 - [ ] Change Name (glyph-desktop to glyph)

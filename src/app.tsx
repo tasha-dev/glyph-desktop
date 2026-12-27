@@ -2,13 +2,36 @@ import Editor from "./components/editor";
 import Layout from "./components/layout";
 import { Toaster } from "./components/ui/sonner";
 import useEditorStore from "./store/editor";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { FindInPage } from "./components/findInPage";
 import "./globals.css";
+import { invoke } from "@tauri-apps/api/core";
+import { readTextFile } from "@tauri-apps/plugin-fs";
+import { toast } from "sonner";
+import { getFileName } from "./lib/utils";
 
 export default function App() {
-  const { setContent, markdown } = useEditorStore();
+  const { setMarkdown, setContent, markdown } = useEditorStore();
   const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    async function openFromCli() {
+      const path = await invoke<string | null>("get_cli_file");
+      if (!path) return;
+
+      setMarkdown({
+        filePath: path,
+        markdownContent: await readTextFile(path),
+        name: getFileName(path) ?? "untitled.md",
+      });
+    }
+
+    openFromCli().catch(() =>
+      toast.error("Ahh. An Issue here", {
+        description: "Could not open the file",
+      }),
+    );
+  }, [setMarkdown]);
 
   return (
     <>
