@@ -25,14 +25,15 @@ You write in a rich, rendered view, and your notes are saved as plain Markdown f
 
 Get the newest version from the **[latest release page](https://github.com/tasha-dev/glyph-desktop/releases/latest)**, under **Assets**.
 
-| Your system                     | File to download     |
-| ------------------------------- | -------------------- |
-| Windows (64-bit)                | `..._x64-setup.exe`  |
-| macOS, Apple silicon (M series) | `..._aarch64.dmg`    |
-| macOS, Intel                    | `..._x64.dmg`        |
-| Ubuntu, Debian, Mint            | `..._amd64.deb`      |
-| Fedora, openSUSE                | `...x86_64.rpm`      |
-| Other Linux                     | `..._amd64.AppImage` |
+| Your system                     | File to download        |
+| ------------------------------- | ----------------------- |
+| Windows (64-bit)                | `..._x64-setup.exe`     |
+| macOS, Apple silicon (M series) | `..._aarch64.dmg`       |
+| macOS, Intel                    | `..._x64.dmg`           |
+| Ubuntu, Debian, Mint            | `..._amd64.deb`         |
+| Fedora, openSUSE                | `...x86_64.rpm`         |
+| Other Linux                     | `..._amd64.AppImage`    |
+| Arch, Manjaro, EndeavourOS      | `...x86_64.pkg.tar.zst` |
 
 ### Windows
 
