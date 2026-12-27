@@ -4,10 +4,17 @@ A local-first Markdown editor with Vim keybindings, built with Tauri, React and 
 
 You write in a rich, rendered view, and your notes are saved as plain Markdown files on your own disk. No account or cloud service is needed.
 
+**[Web version](https://github.com/tasha-dev/glyph)** · **[Try it online](https://glyph-sigma.vercel.app/)**
+
 - [Download and install](#download-and-install)
 - [Using Glyph](#using-glyph)
+- [Known issues](#known-issues)
 - [Build from source](#build-from-source)
 - [Publishing a release](#publishing-a-release)
+
+## Screen Shots
+
+![ScreenShot Number 1](public/screenShot.png)
 
 ## Features
 
@@ -25,15 +32,15 @@ You write in a rich, rendered view, and your notes are saved as plain Markdown f
 
 Get the newest version from the **[latest release page](https://github.com/tasha-dev/glyph-desktop/releases/latest)**, under **Assets**.
 
-| Your system                     | File to download        |
-| ------------------------------- | ----------------------- |
-| Windows (64-bit)                | `..._x64-setup.exe`     |
-| macOS, Apple silicon (M series) | `..._aarch64.dmg`       |
-| macOS, Intel                    | `..._x64.dmg`           |
-| Ubuntu, Debian, Mint            | `..._amd64.deb`         |
-| Fedora, openSUSE                | `...x86_64.rpm`         |
-| Other Linux                     | `..._amd64.AppImage`    |
-| Arch, Manjaro, EndeavourOS      | `...x86_64.pkg.tar.zst` |
+| Your system                     | File to download              |
+| ------------------------------- | ----------------------------- |
+| Windows (64-bit)                | `..._x64-setup.exe` or `.msi` |
+| macOS, Apple silicon (M series) | `..._aarch64.dmg`             |
+| macOS, Intel                    | `..._x64.dmg`                 |
+| Ubuntu, Debian, Mint            | `..._amd64.deb`               |
+| Fedora, openSUSE                | `...x86_64.rpm`               |
+| Other Linux                     | `..._amd64.AppImage`          |
+| Arch, Manjaro, EndeavourOS      | `...x86_64.pkg.tar.zst`       |
 
 ### Windows
 
@@ -58,6 +65,9 @@ sudo apt install ./glyph_*_amd64.deb
 # Fedora
 sudo dnf install ./glyph-*.x86_64.rpm
 
+# Arch
+sudo pacman -U ./glyph-bin-*.pkg.tar.zst
+
 # AppImage (no installation)
 chmod +x glyph_*_amd64.AppImage
 ./glyph_*_amd64.AppImage
@@ -79,7 +89,7 @@ glyph notes.md
 
 The file must already exist.
 
-- **Linux:** the `.deb` and `.rpm` packages make `glyph` available right away.
+- **Linux:** the `.deb`, `.rpm` and Arch packages make `glyph` available right away.
 - **macOS:** add an alias to `~/.zshrc`: `alias glyph="/Applications/glyph.app/Contents/MacOS/glyph"`
 - **Windows:** add the folder containing `glyph.exe` to your `PATH`.
 
@@ -100,13 +110,28 @@ The file must already exist.
 
 The editor starts in **normal** mode. Press `i` to start typing and `Esc` to return. The current mode is shown in the footer.
 
-| Keys                 | Action                                                        |
-| -------------------- | ------------------------------------------------------------- |
-| `h` `j` `k` `l`, `w` | Move                                                          |
-| `i`, `a`, `o`        | Insert                                                        |
-| `v`, `V`             | Visual and visual-line selection                              |
-| `d`, `c`, `y`        | Delete, change, yank (yanked text also goes to the clipboard) |
-| `u`, `Ctrl` + `R`    | Undo, redo                                                    |
+| Keys                                 | Action                                                 |
+| ------------------------------------ | ------------------------------------------------------ |
+| `h` `j` `k` `l`, `w`, `gg`, `G`, `f` | Move                                                   |
+| `i`, `a`, `o`                        | Insert                                                 |
+| `v`, `V`                             | Visual and visual-line selection                       |
+| `d`, `c`, `y`, `p`                   | Delete, change, yank (also to the clipboard) and paste |
+| `>>`, `~`, `r`, `J`                  | Indent, toggle case, replace, join                     |
+| `/pattern`, `:s/old/new/`            | Search and substitute                                  |
+| `ma`, `'a`, `qa`, `q`, `@a`          | Marks and macros                                       |
+| `u`, `Ctrl` + `R`                    | Undo, redo                                             |
+
+## Known issues
+
+> **Back up important files before editing them.**
+
+- Do not use `:w`. It can save **empty content** and clear the editor. Use `Ctrl` + `S`.
+- Pressing `u` repeatedly can undo the file load itself and leave the document empty.
+- Saving an edited file rewrites its Markdown. Front matter, raw HTML and footnotes can be damaged.
+- `Ctrl` + `N`, opening another file or closing the app discards unsaved changes without asking.
+- `.` (repeat) does not work and can insert blank lines.
+- Visual-block mode is not available.
+- The footer's "Words" number is actually a character count.
 
 ## Build from source
 
@@ -167,8 +192,8 @@ GitHub Actions (`.github/workflows/release.yml`) builds every platform and publi
 2. Tag it with the same number and push:
 
 ```bash
-git tag v0.1.0
-git push origin main v0.1.0
+git tag v1.0.1
+git push origin main v1.0.1
 ```
 
 ## Author
