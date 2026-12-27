@@ -107,14 +107,6 @@ src-tauri/
 └── tauri.conf.json      # Window, CSP and bundle settings
 ```
 
-## Todo
-
-- [x] Arabic text -> rtl
-- [x] Why RedMonarchTheme wont work in build
-- [ ] Add Download desktop
-- [ ] Open with cli
-- [ ] Change Name (glyph-desktop to glyph)
-
 ## Author
 
 Mahdi Tasha ([@tasha-dev](https://github.com/tasha-dev))
