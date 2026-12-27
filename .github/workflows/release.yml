@@ -56,3 +56,25 @@ jobs:
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+  arch:
+    needs: build
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    permissions:
+      contents: write
+    steps:
+      - run: pacman -Syu --noconfirm base-devel git github-cli
+      - uses: actions/checkout@v4
+      - name: Build pacman package
+        run: |
+          useradd -m builder
+          chown -R builder packaging/arch
+          cd packaging/arch
+          sed -i "s/^pkgver=.*/pkgver=${GITHUB_REF_NAME#v}/" PKGBUILD
+          runuser -u builder -- makepkg --nodeps
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$GITHUB_REF_NAME" packaging/arch/*.pkg.tar.zst --clobber --repo "$GITHUB_REPOSITORY"

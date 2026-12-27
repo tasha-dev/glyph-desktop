@@ -1,0 +1,18 @@
+# Maintainer: Mahdi Tasha
+pkgname=glyph-bin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Local-first Markdown editor with Vim keybindings"
+arch=('x86_64')
+url="https://github.com/tasha-dev/glyph-desktop"
+license=('unknown')
+depends=('webkit2gtk-4.1' 'gtk3')
+provides=('glyph')
+conflicts=('glyph')
+options=('!strip' '!debug')
+source=("$url/releases/download/v$pkgver/glyph_${pkgver}_amd64.deb")
+sha256sums=('SKIP')
+
+package() {
+  bsdtar -xf "$srcdir"/data.tar.* -C "$pkgdir"
+}
