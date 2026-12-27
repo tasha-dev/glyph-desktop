@@ -58,7 +58,7 @@ export default function Editor({
       toast.success("YAY. Successfull", {
         description: "The file is updated successfully. It's saved now.",
       });
-    } catch (error) {
+    } catch {
       toast.error("Ahh. An Issue here", {
         description: "There was an error while trying to save the file.",
       });
