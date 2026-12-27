@@ -66,6 +66,7 @@ export default function Editor({
   }
 
   const editor = useEditor({
+    textDirection: "auto",
     extensions: [
       Vim.configure({
         onModeChange: setMode,
